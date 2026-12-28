@@ -231,6 +231,41 @@ body.dark-mode .nav-link {
   border-color: var(--theme-accent);
 }
 
+/* Auth button when logged in */
+.nav-btn.ghost.auth-logged-in {
+  background: var(--theme-btn-gradient);
+  color: var(--theme-text-on-light);
+  border: none;
+  box-shadow: 0 8px 16px -4px var(--theme-accent);
+  transition: color 0.3s ease, background 0.3s ease;
+}
+
+.nav-btn.ghost.auth-logged-in:hover {
+  color: var(--theme-text-on-dark);
+  box-shadow: 0 12px 20px -6px var(--theme-accent);
+  filter: brightness(1.1);
+}
+
+body.dark-mode .nav-btn.ghost.auth-logged-in {
+  color: var(--theme-text-on-dark);
+}
+
+/* Welcome text inside auth button */
+.welcome-text {
+  color: #ffffff;
+}
+
+.username-text {
+  color: var(--theme-accent);
+}
+
+/* Icon inside auth button */
+.nav-btn.ghost.auth-logged-in svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
 /* ========================================
    Main Layout
    ======================================== */
@@ -433,6 +468,13 @@ body.dark-mode .nav-link {
   margin-bottom: 2rem;
 }
 
+/* Custom properties for button text colors */
+:root {
+  --theme-text-on-light: #1e293b;
+  --theme-text-on-dark: #f8fafc;
+}
+
+/* Icon buttons (favorite, theme toggle, share, download) */
 .btn-icon {
   width: 56px;
   height: 56px;
@@ -449,6 +491,21 @@ body.dark-mode .nav-link {
   justify-content: center;
 }
 
+/* Use CSS variable for text color based on theme */
+.btn-icon.light-mode {
+  --icon-text-color: var(--theme-text-on-light);
+}
+.btn-icon.dark-mode {
+  --icon-text-color: var(--theme-text-on-dark);
+}
+
+/* Fix: Ensure icon text color works with currentColor */
+.btn-icon svg,
+.btn-icon i,
+.btn-icon .material-icons {
+  color: var(--icon-text-color, var(--theme-text-primary));
+}
+
 .btn-icon:hover {
   transform: scale(1.1);
   border-color: var(--theme-accent);
@@ -456,9 +513,39 @@ body.dark-mode .nav-link {
   color: #ffffff;
 }
 
+/* Set icon color via currentColor for hover */
+.btn-icon:hover svg,
+.btn-icon:hover i,
+.btn-icon:hover .material-icons {
+  color: #ffffff;
+}
+
 .theme-toggle {
   position: relative;
 }
+
+/* Professional icon styles - use SVG icons instead of emoji */
+.icon-user {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.icon-logout {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.icon-heart {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ======================================== */
 
 .theme-toggle:active, .btn-icon:active, .share-twitter:active, .share-whatsapp:active, .share-facebook:active, .share-copy:active, .share-download:active, .nav-btn.ghost:active {
   transform: scale(0.85);
@@ -487,17 +574,19 @@ body.dark-mode .nav-link {
 
 .btn-primary {
   background: var(--theme-btn-gradient);
-  color: #ffffff;
+  color: var(--theme-text-on-light);
   padding: 12px 0;
   border: none;
   border-radius: 12px;
   box-shadow: 0 10px 20px -5px var(--theme-accent);
+  transition: color 0.3s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 15px 25px -8px var(--theme-accent);
   filter: brightness(1.1);
+  color: var(--theme-text-on-dark);
 }
 
 .btn-primary:active {
@@ -510,15 +599,16 @@ body.dark-mode .nav-link {
 
 .btn-secondary {
   background: rgba(255, 255, 255, 0.5);
-  color: var(--theme-text-primary);
+  color: var(--theme-text-on-light);
   border: 1px solid var(--theme-border);
   padding: 8px 15px;
   border-radius: 12px;
+  transition: color 0.3s ease, background 0.3s ease;
 }
 
 body.dark-mode .btn-secondary {
   background: rgba(255, 255, 255, 0.1);
-  color: var(--theme-text-primary);
+  color: var(--theme-text-on-dark);
 }
 
 .btn-secondary:hover {
@@ -1395,11 +1485,21 @@ body.dark-mode .btn-secondary:hover {
   line-height: 1;
 }
 
+.user-avatar-icon {
+  width: 64px;
+  height: 64px;
+  color: var(--theme-accent);
+}
+
 .user-welcome {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #000000;
+  color: var(--theme-text-on-light);
   margin: 0;
+}
+
+body.dark-mode .user-welcome {
+  color: var(--theme-text-on-dark);
 }
 
 .user-username {
@@ -1414,6 +1514,12 @@ body.dark-mode .btn-secondary:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  color: var(--theme-text-on-light);
+  transition: color 0.3s ease;
+}
+
+.btn-signout:hover {
+  color: var(--theme-text-on-dark);
 }
 
 /* ========================================

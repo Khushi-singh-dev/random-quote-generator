@@ -197,10 +197,30 @@ function login(e) {
 
 function updateAuthUI() {
   const user = getCurrentUser();
+  const userView = document.getElementById("userView");
+  const userUsername = document.getElementById("userUsername");
+  const authForm = document.getElementById("authForm");
   if (user) {
-    authBtn.textContent = "Sign Out (" + user.username + ")";
-    authBtn.onclick = logout;
+    authBtn.classList.add("auth-logged-in");
+    authBtn.innerHTML =
+      '<svg class="icon-user" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="welcome-text">Welcome</span> <span class="username-text">' +
+      user.username +
+      "</span>";
+    authBtn.onclick = () => {
+      authTitle.textContent = "";
+      if (userView) {
+        userView.style.display = "block";
+      }
+      if (userUsername) {
+        userUsername.textContent = user.username;
+      }
+      if (authForm) {
+        authForm.style.display = "none";
+      }
+      authModal.style.display = "flex";
+    };
   } else {
+    authBtn.classList.remove("auth-logged-in");
     authBtn.textContent = "Sign In";
     authBtn.onclick = () => {
       authTitle.textContent = "Welcome Back";
@@ -208,6 +228,12 @@ function updateAuthUI() {
       authToggleText.textContent = "Sign up";
       authToggle.innerHTML =
         "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+      if (authForm) {
+        authForm.style.display = "block";
+      }
+      if (userView) {
+        userView.style.display = "none";
+      }
       authModal.style.display = "flex";
     };
   }
