@@ -62,6 +62,36 @@
     --theme-accent-rgb: 217, 119, 6;
 }
 
+/* Theme 5: Rose Blush - pink, rose, white, gold */
+[data-theme="5"] {
+  --theme_bg_gradient: linear-gradient(135deg, #fff1f2 0%, #fce7f3 50%, #fbcfe8 100%);
+  --theme-card-bg: rgba(255, 255, 255, 0.92);
+  --theme-text-primary: #701a35;
+  --theme-text-secondary: #be123c;
+  --theme-accent: #ec4899;
+  --theme-accent-hover: #db2777;
+  --theme-gradient: linear-gradient(135deg, #ec4899 0%, #be185d 50%, #831843 100%);
+  --theme-border: rgba(236, 72, 153, 0.2);
+  --theme-shadow: 0 20px 40px -10px rgba(236, 72, 153, 0.2);
+  --theme-btn-gradient: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+  --theme-accent-rgb: 236, 72, 153;
+}
+
+/* Theme 6: Mint Fresh - mint green, white, teal, dark green */
+[data-theme="6"] {
+  --theme_bg_gradient: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+  --theme-card-bg: rgba(255, 255, 255, 0.92);
+  --theme-text-primary: #14532d;
+  --theme-text-secondary: #166534;
+  --theme-accent: #10b981;
+  --theme-accent-hover: #059669;
+  --theme-gradient: linear-gradient(135deg, #10b981 0%, #0d9488 50%, #065f46 100%);
+  --theme-border: rgba(16, 185, 129, 0.2);
+  --theme-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.2);
+  --theme-btn-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --theme-accent-rgb: 16, 185, 129;
+}
+
 /* Dark Mode Override */
 body.dark-mode {
   --theme_bg_gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
@@ -331,7 +361,7 @@ body.dark-mode .nav-link {
 }
 
 .badge-info {
-  background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+  background: var(--theme-gradient);
 }
 
 /* ========================================
