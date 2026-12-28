@@ -574,11 +574,12 @@ body.dark-mode .nav-btn.ghost.auth-logged-in {
 
 .btn-primary {
   background: var(--theme-btn-gradient);
-  color: var(--theme-text-on-light);
-  padding: 12px 0;
+  color: var(--theme-text-on-dark);
   margin: 15px auto;
   border: none;
   border-radius: 12px;
+  text-decoration: none;
+  padding: 4%  20px;
   box-shadow: 0 6px 8px -5px var(--theme-accent);
   transition: color 0.3s ease;
 }
