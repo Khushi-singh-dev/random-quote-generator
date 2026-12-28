@@ -2,30 +2,71 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Favorite Quotes</title>
-
+    <meta name="description" content="Your Favorite Quotes - QuoteGen" />
+    <title>Favorite Quotes | QuoteGen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css" />
   </head>
-
   <body>
-    <nav>
-      <div class="logo">QuoteGen</div>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">Quote<span class="logo-accent">Gen</span></div>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">← Back to Quotes</a>
+          <button id="authBtn" class="nav-btn ghost">Sign In</button>
+        </div>
+      </div>
     </nav>
-    <div class="container">
-      <h1>❤️ Favorite Quotes</h1>
 
-      <div id="favoritesContainer"></div>
-      <div class="other">
-      <a href="index.html">
-        <button class="btn">Go Back</button>
-      </a>
-
-      <p id="favCount">Favorites: 0</p>
+    <div id="authModal" class="modal">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <button id="authClose" class="modal-close">&times;</button>
+        <div class="modal-header">
+          <h2 id="authTitle">Welcome Back</h2>
+          <p id="authSubtitle">Sign in to save your favorite quotes across devices</p>
+        </div>
+        <form id="authForm" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" id="authUsername" class="form-input" placeholder="Enter your username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="authPassword" class="form-input" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" id="authSubmit" class="btn-primary btn-block">Sign In</button>
+          <p id="authError" class="form-error"></p>
+          <p id="authToggle" class="form-toggle">
+            Don't have an account?
+            <span id="authToggleText" class="form-toggle-link">Sign up</span>
+          </p>
+        </form>
       </div>
     </div>
+
+    <main class="main">
+      <div class="container">
+        <header class="page-header">
+          <h1 class="page-title">❤️ Your <span class="title-accent">Favorites</span></h1>
+          <p class="page-subtitle">Your saved quotes are here</p>
+        </header>
+
+        <div id="favoritesContainer" class="favorites-list"></div>
+
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="empty-icon">💭</div>
+          <h3>No favorite quotes yet</h3>
+          <p>Start saving quotes you love and they'll appear here.</p>
+          <a href="index.html" class="btn-primary">Go Find Some Quotes</a>
+        </div>
+
+        <p id="favCount" class="fav-count">Favorites: 0</p>
+      </div>
+    </main>
 
     <script src="favorites.js"></script>
   </body>

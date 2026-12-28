@@ -3,91 +3,140 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Random Quote Generator</title>
+    <meta name="description" content="Random Quote Generator - Discover inspiring quotes with beautiful designs" />
+    <title>QuoteGen | Random Quote Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <nav>
-      <div class="logo">QuoteGen</div>
-      <div class="links">
-        <ul>
-        <li><a href="favorites.html" id="favoritesLink">❤️ Favorites</a></li>
-        <li><button id="authBtn" style="background:none;border:none;color:white;cursor:pointer;font-size:16px;">Sign In</button></li>
-        </ul>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">Quote<span class="logo-accent">Gen</span></div>
+        <div class="nav-links">
+          <a href="favorites.html" class="nav-link">❤️ Favorites</a>
+          <button id="authBtn" class="nav-btn ghost">Sign In</button>
+        </div>
       </div>
     </nav>
 
-    <div id="authModal" class="modal" style="display:none;">
-      <div class="modal-content">
-        <span id="authClose" class="close">&times;</span>
-        <h2 id="authTitle">Sign In</h2>
-        <div id="authForm">
-          <input type="text" id="authUsername" placeholder="Username" />
-          <input type="password" id="authPassword" placeholder="Password" />
-          <button id="authSubmit">Sign In</button>
-          <p id="authToggle" style="margin-top:10px;cursor:pointer;">Don't have an account? <span id="authToggleText">Sign up</span></p>
-          <p id="authError" style="color:#ff6b6b;display:none;margin-top:10px;"></p>
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card">
+        <button id="authClose" class="modal-close">&times;</button>
+        <div class="modal-header">
+          <h2 id="authTitle">Welcome Back</h2>
+          <p id="authSubtitle">Sign in to save your favorite quotes across devices</p>
         </div>
+        <form id="authForm" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" id="authUsername" class="form-input" placeholder="Enter your username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="authPassword" class="form-input" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" id="authSubmit" class="btn-primary btn-block">Sign In</button>
+          <p id="authError" class="form-error"></p>
+          <p id="authToggle" class="form-toggle">
+            Don't have an account?
+            <span id="authToggleText" class="form-toggle-link">Sign up</span>
+          </p>
+        </form>
       </div>
     </div>
-    <h1>Random Quote Generator</h1>
 
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search quotes by author or keyword..." />
-      <button id="searchBtn">Search</button>
-      <button id="clearSearch" style="display:none;">Clear</button>
-    </div>
+    <!-- Main Content -->
+    <main class="main">
+      <div class="container">
 
-    <div id="searchResults"></div>
+        <!-- Header -->
+        <header class="page-header">
+          <h1 class="page-title">Random <span class="title-accent">Quote</span> Generator</h1>
+          <p class="page-subtitle">Discover inspiring quotes and save your favorites</p>
+        </header>
 
-    <p id="quoteText">click on "New Quote" button!</p>
-    <p id="quoteAuthor">Author name will appear here!</p>
+        <!-- Quote of the Day Card -->
+        <section class="card qotd-card">
+          <div class="card-header">
+            <span class="badge badge-primary">📅 Quote of the Day</span>
+          </div>
+          <div class="qotd-content">
+            <p id="qotdText" class="qotd-text">Fetching today's quote...</p>
+            <p id="qotdAuthor" class="qotd-author"></p>
+          </div>
+        </section>
 
-    <div class="qotd">
-      <h2>📅 Quote of the Day</h2>
-      <p id="qotdText">Loading today's quote...</p>
-      <p id="qotdAuthor"></p>
-    </div>
+        <!-- Search Card -->
+        <section class="card search-card">
+          <div class="card-header">
+            <span class="badge badge-info">🔍 Search Quotes</span>
+          </div>
+          <div class="search-container">
+            <div class="search-input-wrapper">
+              <input type="text" id="searchInput" class="search-input" placeholder="Search by author or keyword..." />
+              <button id="searchBtn" class="btn-secondary">Search</button>
+              <button id="clearSearch" class="btn-ghost btn-sm" style="display:none;">Clear</button>
+            </div>
+          </div>
+          <div id="searchResults" class="search-results"></div>
+        </section>
 
-    <div class="actions">
-      <button id="favBtn">🤍</button>
-      <button id="themeToggle" aria-label="Toggle dark mode">🌙</button>
-    </div>
+        <!-- Main Quote Card -->
+        <section class="card quote-card featured">
+          <div class="quote-display">
+            <p id="quoteText" class="quote-text">Click "New Quote" to get started!</p>
+            <p id="quoteAuthor" class="quote-author"></p>
+          </div>
 
-    <div class="share">
-      <button id="shareTwitter" aria-label="Share on Twitter">𝕏</button>
-      <button id="shareWhatsApp" aria-label="Share on WhatsApp">💬</button>
-      <button id="shareFacebook" aria-label="Share on Facebook">📘</button>
-      <button id="shareCopy" aria-label="Copy quote link">🔗</button>
-      <button id="downloadImage" aria-label="Download quote as image">🖼️</button>
-    </div>
+          <!-- Actions -->
+          <div class="quote-actions">
+            <button id="favBtn" class="btn-icon" aria-label="Add to favorites">🤍</button>
+            <button id="themeToggle" class="btn-icon theme-toggle" aria-label="Toggle dark mode">🌙</button>
+          </div>
 
-    <div class="btns">
-      <button class="btn" id="quoteBtn">New Quote</button>
-      <button class="btn" id="copyBtn">Copy</button>
-      <select id="category">
-        <option value="">All</option>
+          <!-- Share Buttons -->
+          <div class="share-row">
+            <button id="shareTwitter" class="share-btn share-twitter" aria-label="Share on Twitter">𝕏</button>
+            <button id="shareWhatsApp" class="share-btn share-whatsapp" aria-label="Share on WhatsApp">💬</button>
+            <button id="shareFacebook" class="share-btn share-facebook" aria-label="Share on Facebook">📘</button>
+            <button id="shareCopy" class="share-btn share-copy" aria-label="Copy quote link">🔗</button>
+            <button id="downloadImage" class="share-btn share-download" aria-label="Download quote as image">🖼️</button>
+          </div>
 
-        <option value="motivational">Motivation</option>
+          <!-- Primary Actions -->
+          <div class="primary-actions">
+            <button class="btn btn-primary btn-large" id="quoteBtn">New Quote</button>
+            <button class="btn btn-secondary btn-large" id="copyBtn">Copy Quote</button>
+          </div>
 
-        <option value="success">Success</option>
+          <!-- Category Selector -->
+          <div class="category-wrapper">
+            <label class="category-label">Category</label>
+            <select id="category" class="category-select">
+              <option value="">All Categories</option>
+              <option value="motivational">Motivation</option>
+              <option value="success">Success</option>
+              <option value="life">Life</option>
+              <option value="wisdom">Wisdom</option>
+              <option value="love">Love</option>
+              <option value="happiness">Happiness</option>
+              <option value="technology">Technology</option>
+              <option value="education">Education</option>
+              <option value="sports">Sports</option>
+            </select>
+          </div>
+        </section>
 
-        <option value="life">Life</option>
+        <!-- Message/Toast -->
+        <div id="msg" class="toast"></div>
 
-        <option value="wisdom">Wisdom</option>
-
-        <option value="love">Love</option>
-
-        <option value="happiness">Happiness</option>
-
-        <option value="technology">Technology</option>
-
-        <option value="education">Education</option>
-
-        <option value="sports">Sports</option>
-      </select>
-    </div>
-    <div class="msg"></div>
+      </div>
+    </main>
 
     <script src="script.js"></script>
   </body>

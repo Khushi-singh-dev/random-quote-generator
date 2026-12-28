@@ -1,4 +1,4 @@
-const colors = [
+﻿const colors = [
   "linear-gradient(to right, #ff5733, #ff7151, #ffb593)",
   "linear-gradient(to right, #10be00, #44ce37, #baffac)",
   "linear-gradient(to right, #0059ff, #3795ff, #9cd9ff)",
@@ -14,7 +14,7 @@ const quoteBtn = document.getElementById("quoteBtn");
 const copyBtn = document.getElementById("copyBtn");
 const favBtn = document.getElementById("favBtn");
 const category = document.getElementById("category");
-const Msg = document.querySelector(".msg");
+const Msg = document.getElementById("msg");
 const favCountEl = document.getElementById("favCount");
 const qotdText = document.getElementById("qotdText");
 const qotdAuthor = document.getElementById("qotdAuthor");
@@ -38,35 +38,151 @@ const shareTwitter = document.getElementById("shareTwitter");
 const shareWhatsApp = document.getElementById("shareWhatsApp");
 const shareFacebook = document.getElementById("shareFacebook");
 const shareCopy = document.getElementById("shareCopy");
+const downloadImage = document.getElementById("downloadImage");
+
+// Theme changer elements
+const themeChanger = document.createElement("div");
+themeChanger.className = "theme-changer";
+themeChanger.setAttribute("aria-label", "Change theme");
+themeChanger.innerHTML = "🎨";
+document.body.appendChild(themeChanger);
+
+const themePalette = document.createElement("div");
+themePalette.className = "theme-palette";
+themePalette.innerHTML = `
+  <div class="theme-option" data-theme="1">
+    <div class="theme-color-dot" style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);"></div>
+    <span>Corporate Cool</span>
+  </div>
+  <div class="theme-option" data-theme="2">
+    <div class="theme-color-dot" style="background: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%);"></div>
+    <span>Royal Purple</span>
+  </div>
+  <div class="theme-option" data-theme="3">
+    <div class="theme-color-dot" style="background: linear-gradient(135deg, #0ea5e9 0%, #78350f 100%);"></div>
+    <span>Ocean Earth</span>
+  </div>
+  <div class="theme-option" data-theme="4">
+    <div class="theme-color-dot" style="background: linear-gradient(135deg, #d97706 0%, #365314 100%);"></div>
+    <span>Earth Warm</span>
+  </div>
+`;
+document.body.appendChild(themePalette);
 
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let currentQuote = "";
 let currentAuthor = "";
+let currentUser = null;
+let currentTheme = localStorage.getItem("theme") || "1";
+let isDarkMode = localStorage.getItem("darkMode") === "true";
+
+// Initialize theme
+function initTheme() {
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  if (isDarkMode) {
+    document.body.classList.add("dark-mode");
+    themeToggle.textContent = "☀️";
+  } else {
+    themeToggle.textContent = "🌙";
+  }
+}
+
+initTheme();
+
+// Theme changer click
+themeChanger.addEventListener("click', () => {
+  themePalette.classList.toggle("open");
+});
+
+// Close palette when clicking outside
+document.addEventListener("click", (e) => {
+  if (!themeChanger.contains(e.target) && !themePalette.contains(e.target)) {
+    themePalette.classList.remove("open");
+  }
+});
+
+// Theme option click
+themePalette.addEventListener("click", (e) => {
+  const option = e.target.closest(".theme-option");
+  if (!option) return;
+
+  const theme = option.getAttribute("data-theme");
+  currentTheme = theme;
+  localStorage.setItem("theme", theme);
+  document.documentElement.setAttribute("data-theme", theme);
+
+  themePalette.querySelectorAll(".theme-option").forEach((opt) => {
+    opt.classList.remove("active");
+  });
+  option.classList.add("active");
+
+  themePalette.classList.remove("open");
+});
+
+// Dark mode toggle
+const savedTheme = localStorage.getItem("theme");
+const savedDark = localStorage.getItem("darkMode");
+if (savedTheme) {
+  currentTheme = savedTheme;
+  document.documentElement.setAttribute("data-theme", savedTheme);
+}
+if (savedDark === "true") {
+  isDarkMode = true;
+  document.body.classList.add("dark-mode");
+  themeToggle.textContent = "☀️";
+}
+
+themeToggle.addEventListener("click", () => {
+  isDarkMode = !isDarkMode;
+  document.body.classList.toggle("dark-mode");
+  themeToggle.textContent = isDarkMode ? "☀️" : "🌙";
+  localStorage.setItem("darkMode", isDarkMode);
+});
+
+// ========================================
+   Helper Functions
+   ======================================== */
 
 function getFavorites() {
-  return JSON.parse(localStorage.getItem("favorites")) || [];
+  if (!currentUser) return [];
+  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
+  return allFavs[currentUser.username] || [];
 }
 
 function saveFavorites(list) {
-  localStorage.setItem("favorites", JSON.stringify(list));
+  if (!currentUser) return;
+  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
+  allFavs[currentUser.username] = list;
   favorites = list;
+  localStorage.setItem("allFavorites", JSON.stringify(allFavs));
   updateFavoritesCount();
 }
 
 function updateFavoritesCount() {
   if (favCountEl) {
-    favCountEl.textContent = `Favorites: ${favorites.length}`;
+    favCountEl.textContent = "Favorites: " + favorites.length;
   }
 }
 
-// Quote of the Day - fetches once per day and persists in localStorage
+function showToast(text, type = "success") {
+  Msg.textContent = text;
+  Msg.style.color = type === "error" ? "#ef4444" : "#10b981";
+  Msg.classList.add("show");
+  setTimeout(() => {
+    Msg.classList.remove("show");
+  }, 2500);
+}
+
+// ========================================
+   Quote of the Day
+   ======================================== */
+
 async function loadQuoteOfTheDay() {
   const today = new Date().toDateString();
   const stored = localStorage.getItem("qotd");
   const qotdData = stored ? JSON.parse(stored) : null;
 
   if (qotdData && qotdData.date === today) {
-    // Show cached quote for today
     qotdText.textContent = qotdData.quote;
     qotdAuthor.textContent = "- " + qotdData.author;
     return;
@@ -82,7 +198,6 @@ async function loadQuoteOfTheDay() {
     qotdText.textContent = data.quote;
     qotdAuthor.textContent = "- " + data.author;
 
-    // Cache for today
     localStorage.setItem(
       "qotd",
       JSON.stringify({ date: today, quote: data.quote, author: data.author })
@@ -94,7 +209,10 @@ async function loadQuoteOfTheDay() {
   }
 }
 
-// Search quotes by author or keyword
+// ========================================
+   Search Quotes
+   ======================================== */
+
 async function searchQuotes() {
   const query = searchInput.value.trim();
   if (!query) {
@@ -104,15 +222,17 @@ async function searchQuotes() {
   }
 
   try {
-    searchResults.innerHTML = "<p>Searching...</p>";
+    searchResults.innerHTML = '<div class="search-result"><p>Searching...</p></div>';
 
-    const response = await fetch(`https://dummyjson.com/quotes/search?q=${encodeURIComponent(query)}`);
+    const response = await fetch(
+      "https://dummyjson.com/quotes/search?q=" + encodeURIComponent(query)
+    );
     const data = await response.json();
 
     searchResults.innerHTML = "";
 
     if (!data.quotes || data.quotes.length === 0) {
-      searchResults.innerHTML = "<p>No quotes found.</p>";
+      searchResults.innerHTML = '<div class="search-result"><p>No quotes found.</p></div>';
       clearSearch.style.display = "inline-block";
       return;
     }
@@ -120,10 +240,7 @@ async function searchQuotes() {
     data.quotes.forEach((quote) => {
       const div = document.createElement("div");
       div.classList.add("search-result");
-      div.innerHTML = `
-        <p>"${quote.quote}"</p>
-        <small>- ${quote.author}</small>
-      `;
+      div.innerHTML = '<p>"' + quote.quote + '"</p><small>- ' + quote.author + "</small>";
       div.style.cursor = "pointer";
       div.addEventListener("click", () => {
         quotePara.textContent = quote.quote;
@@ -148,7 +265,7 @@ async function searchQuotes() {
 
     clearSearch.style.display = "inline-block";
   } catch (error) {
-    searchResults.innerHTML = "<p>Search failed. Try again.</p>";
+    searchResults.innerHTML = '<div class="search-result"><p>Search failed. Try again.</p></div>';
     console.log("search error:", error);
   }
 }
@@ -159,161 +276,9 @@ function clearSearchResults() {
   clearSearch.style.display = "none";
 }
 
-// ---- Authentication (localStorage-based) ----
-
-let currentUser = null;
-
-function getCurrentUser() {
-  const user = localStorage.getItem("currentUser");
-  return user ? JSON.parse(user) : null;
-}
-
-function setCurrentUser(user) {
-  currentUser = user;
-  localStorage.setItem("currentUser", JSON.stringify(user));
-  updateAuthUI();
-}
-
-function logout() {
-  currentUser = null;
-  localStorage.removeItem("currentUser");
-  favorites = [];
-  updateAuthUI();
-  updateFavoritesCount();
-  favBtn.innerText = "🤍";
-  if (typeof showFavorites === "function") {
-    showFavorites();
-  }
-}
-
-function getUsers() {
-  return JSON.parse(localStorage.getItem("users")) || {};
-}
-
-function saveUsers(users) {
-  localStorage.setItem("users", JSON.stringify(users));
-}
-
-function getFavorites() {
-  if (!currentUser) return [];
-  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
-  return allFavs[currentUser.username] || [];
-}
-
-function saveFavorites(list) {
-  if (!currentUser) return;
-  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
-  allFavs[currentUser.username] = list;
-  favorites = list;
-  localStorage.setItem("allFavorites", JSON.stringify(allFavs));
-  updateFavoritesCount();
-}
-
-function signup() {
-  const users = getUsers();
-  const username = authUsername.value.trim();
-  const password = authPassword.value.trim();
-
-  if (!username || !password) {
-    authError.textContent = "Please enter username and password.";
-    authError.style.display = "block";
-    return;
-  }
-
-  if (users[username]) {
-    authError.textContent = "Username already exists. Sign in instead.";
-    authError.style.display = "block";
-    return;
-  }
-
-  users[username] = { username, password };
-  saveUsers(users);
-  setCurrentUser({ username, password });
-  authError.style.display = "none";
-  authModal.style.display = "none";
-  authUsername.value = "";
-  authPassword.value = "";
-}
-
-function login() {
-  const users = getUsers();
-  const username = authUsername.value.trim();
-  const password = authPassword.value.trim();
-
-  if (!username || !password) {
-    authError.textContent = "Please enter username and password.";
-    authError.style.display = "block";
-    return;
-  }
-
-  if (!users[username] || users[username].password !== password) {
-    authError.textContent = "Invalid username or password.";
-    authError.style.display = "block";
-    return;
-  }
-
-  setCurrentUser({ username, password });
-  authError.style.display = "none";
-  authModal.style.display = "none";
-  authUsername.value = "";
-  authPassword.value = "";
-
-  // Load user's favorites
-  const userFavs = getFavorites();
-  favorites = userFavs;
-  updateFavoritesCount();
-}
-
-function updateAuthUI() {
-  const user = getCurrentUser();
-  if (user) {
-    authBtn.textContent = `Sign Out (${user.username})`;
-    authBtn.onclick = logout;
-  } else {
-    authBtn.textContent = "Sign In";
-    authBtn.onclick = () => {
-      authTitle.textContent = "Sign In";
-      authSubmit.textContent = "Sign In";
-      authToggleText.textContent = "Sign up";
-      authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
-      authModal.style.display = "block";
-    };
-  }
-}
-
-// ---- Auth event listeners ----
-
-authClose.addEventListener("click", () => {
-  authModal.style.display = "none";
-});
-
-window.addEventListener("click", (e) => {
-  if (e.target === authModal) {
-    authModal.style.display = "none";
-  }
-});
-
-authSubmit.addEventListener("click", () => {
-  if (authSubmit.textContent === "Sign Up") {
-    signup();
-  } else {
-    login();
-  }
-});
-
-authToggle.addEventListener("click", () => {
-  if (authToggleText.textContent === "Sign up") {
-    authTitle.textContent = "Sign Up";
-    authSubmit.textContent = "Sign Up";
-    authToggleText.textContent = "Sign in";
-    authToggle.innerHTML = "Already have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign in</span>";
-  } else {
-    authTitle.textContent = "Sign In";
-    authSubmit.textContent = "Sign In";
-    authToggleText.textContent = "Sign up";
-    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
-  }
-});
+// ========================================
+   Get Random Quote
+   ======================================== */
 
 async function getQuote() {
   try {
@@ -322,7 +287,7 @@ async function getQuote() {
     Msg.textContent = "";
 
     const selectedCategory = category.value;
-    const URL = `https://dummyjson.com/quotes/random?tags=${selectedCategory}`;
+    const URL = "https://dummyjson.com/quotes/random?tags=" + selectedCategory;
 
     const response = await fetch(URL);
     const data = await response.json();
@@ -347,13 +312,17 @@ async function getQuote() {
   }
 }
 
+// ========================================
+   Favorites
+   ======================================== */
+
 favBtn.addEventListener("click", () => {
   if (!currentUser) {
     authTitle.textContent = "Sign In to Save Favorites";
     authSubmit.textContent = "Sign In";
     authToggleText.textContent = "Sign up";
-    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
-    authModal.style.display = "block";
+    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+    authModal.style.display = "flex";
     return;
   }
 
@@ -363,97 +332,182 @@ favBtn.addEventListener("click", () => {
   const alreadyExists = favList.some((item) => item.quote === quoteData.quote);
 
   if (alreadyExists) {
-    alert("Quote already added!");
+    showToast("Quote already added!", "error");
     return;
   }
 
   favList.push(quoteData);
   saveFavorites(favList);
   favBtn.innerText = "❤️";
+  showToast("Added to favorites!");
 });
 
 function copyQuote() {
-  const fullPara = `${quotePara.textContent} ${authorPara.textContent}`;
+  const fullPara = quotePara.textContent + " " + authorPara.textContent;
   navigator.clipboard.writeText(fullPara).then(() => {
-    Msg.textContent = "Quote Copied!";
-    Msg.style.color = "green";
-    setTimeout(() => {
-      Msg.textContent = "";
-    }, 2000);
+    showToast("Quote copied to clipboard!");
   });
 }
 
-// Dark mode toggle
-const savedTheme = localStorage.getItem("theme");
-if (savedTheme === "dark") {
-  document.body.classList.add("dark-mode");
-  themeToggle.textContent = "☀️";
+// ========================================
+   Authentication
+   ======================================== */
+
+function getCurrentUser() {
+  const user = localStorage.getItem("currentUser");
+  return user ? JSON.parse(user) : null;
 }
 
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark-mode");
-  const isDark = document.body.classList.contains("dark-mode");
-  themeToggle.textContent = isDark ? "☀️" : "🌙";
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
+function setCurrentUser(user) {
+  currentUser = user;
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  updateAuthUI();
+}
 
-// Social sharing (set up once; reads current quote at click time)
+function logout() {
+  currentUser = null;
+  localStorage.removeItem("currentUser");
+  favorites = [];
+  updateAuthUI();
+  updateFavoritesCount();
+  favBtn.innerText = "🤍";
+  if (typeof showFavorites === "function") {
+    showFavorites();
+  }
+  showToast("Signed out successfully");
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem("users")) || {};
+}
+
+function saveUsers(users) {
+  localStorage.setItem("users", JSON.stringify(users));
+}
+
+function signup(e) {
+  e.preventDefault();
+  const users = getUsers();
+  const username = authUsername.value.trim();
+  const password = authPassword.value.trim();
+
+  if (!username || !password) {
+    authError.textContent = "Please enter username and password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  if (users[username]) {
+    authError.textContent = "Username already exists. Sign in instead.";
+    authError.style.display = "block";
+    return;
+  }
+
+  users[username] = { username: username, password: password };
+  saveUsers(users);
+  setCurrentUser({ username: username, password: password });
+  authError.style.display = "none";
+  authModal.style.display = "none";
+  authUsername.value = "";
+  authPassword.value = "";
+  showToast("Account created successfully!");
+}
+
+function login(e) {
+  e.preventDefault();
+  const users = getUsers();
+  const username = authUsername.value.trim();
+  const password = authPassword.value.trim();
+
+  if (!username || !password) {
+    authError.textContent = "Please enter username and password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  if (!users[username] || users[username].password !== password) {
+    authError.textContent = "Invalid username or password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  setCurrentUser({ username: username, password: password });
+  authError.style.display = "none";
+  authModal.style.display = "none";
+  authUsername.value = "";
+  authPassword.value = "";
+
+  const userFavs = getFavorites();
+  favorites = userFavs;
+  updateFavoritesCount();
+  showToast("Welcome back!");
+}
+
+function updateAuthUI() {
+  const user = getCurrentUser();
+  if (user) {
+    authBtn.textContent = "Sign Out (" + user.username + ")";
+    authBtn.onclick = logout;
+  } else {
+    authBtn.textContent = "Sign In";
+    authBtn.onclick = () => {
+      authTitle.textContent = "Welcome Back";
+      authSubmit.textContent = "Sign In";
+      authToggleText.textContent = "Sign up";
+      authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+      authModal.style.display = "flex";
+    };
+  }
+}
+
+// ========================================
+   Social Sharing
+   ======================================== */
+
 const shareUrl = window.location.origin + window.location.pathname;
 
 shareTwitter.addEventListener("click", () => {
-  const quoteText = `${currentQuote} — ${currentAuthor}`;
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(quoteText)}&url=${encodeURIComponent(shareUrl)}`;
+  const quoteText = currentQuote + " — " + currentAuthor;
+  const twitterUrl = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(quoteText) + "&url=" + encodeURIComponent(shareUrl);
   window.open(twitterUrl, "_blank", "width=550,height=420");
 });
 
 shareWhatsApp.addEventListener("click", () => {
-  const quoteText = `${currentQuote} — ${currentAuthor}`;
-  const shareText = `${quoteText}\n\n${shareUrl}`;
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  const quoteText = currentQuote + " — " + currentAuthor;
+  const shareText = quoteText + "\n\n" + shareUrl;
+  const whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(shareText);
   window.open(whatsappUrl, "_blank");
 });
 
 shareFacebook.addEventListener("click", () => {
-  const quoteText = `${currentQuote} — ${currentAuthor}`;
-  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(quoteText)}`;
+  const quoteText = currentQuote + " — " + currentAuthor;
+  const facebookUrl = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl) + "&quote=" + encodeURIComponent(quoteText);
   window.open(facebookUrl, "_blank", "width=550,height=420");
 });
 
 shareCopy.addEventListener("click", () => {
-  const quoteText = `${currentQuote} — ${currentAuthor}`;
-  const shareText = `${quoteText}\n\n${shareUrl}`;
+  const quoteText = currentQuote + " — " + currentAuthor;
+  const shareText = quoteText + "\n\n" + shareUrl;
   navigator.clipboard.writeText(shareText).then(() => {
-    Msg.textContent = "Quote link copied!";
-    Msg.style.color = "green";
-    setTimeout(() => {
-      Msg.textContent = "";
-    }, 2000);
+    showToast("Quote link copied!");
   });
 });
 
 // Download quote as image
-const downloadImage = document.getElementById("downloadImage");
-
 downloadImage.addEventListener("click", () => {
   if (!currentQuote) {
-    Msg.textContent = "No quote to download yet!";
-    Msg.style.color = "red";
-    setTimeout(() => {
-      Msg.textContent = "";
-    }, 2000);
+    showToast("No quote to download yet!", "error");
     return;
   }
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
 
-  // Canvas dimensions
   const width = 800;
   const height = 800;
   canvas.width = width;
   canvas.height = height;
 
-  // Background gradient matching current page
   const isDark = document.body.classList.contains("dark-mode");
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   if (isDark) {
@@ -462,7 +516,6 @@ downloadImage.addEventListener("click", () => {
     gradient.addColorStop(1, "#334155");
   } else {
     const randomColor = colors[Math.floor(Math.random() * colors.length)];
-    // Parse simple gradient colors - use a fallback
     gradient.addColorStop(0, "#ff5733");
     gradient.addColorStop(0.5, "#ffb593");
     gradient.addColorStop(1, "#ff7151");
@@ -470,18 +523,15 @@ downloadImage.addEventListener("click", () => {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Decorative border
   ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
   ctx.lineWidth = 4;
   ctx.strokeRect(20, 20, width - 40, height - 40);
 
-  // Quote text
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 34px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Wrap text
   const maxWidth = width - 120;
   const words = currentQuote.split(" ");
   let line = "";
@@ -504,7 +554,6 @@ downloadImage.addEventListener("click", () => {
   const textHeight = lines.length * lineHeight;
   const startY = height / 2 - textHeight / 2 - 20;
 
-  // Add subtle text shadow
   ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
   ctx.shadowBlur = 4;
 
@@ -512,29 +561,26 @@ downloadImage.addEventListener("click", () => {
     ctx.fillText(line.trim(), width / 2, startY + index * lineHeight);
   });
 
-  // Author
   ctx.shadowBlur = 0;
   ctx.font = "20px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
   ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
-  ctx.fillText(`— ${currentAuthor}`, width / 2, startY + textHeight + 40);
+  ctx.fillText("— " + currentAuthor, width / 2, startY + textHeight + 40);
 
-  // Footer
   ctx.font = "14px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
   ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
   ctx.fillText("Generated with Random Quote Generator", width / 2, height - 40);
 
-  // Download
   const link = document.createElement("a");
-  link.download = `quote-${Date.now()}.png`;
+  link.download = "quote-" + Date.now() + ".png";
   link.href = canvas.toDataURL("image/png");
   link.click();
 
-  Msg.textContent = "Quote image downloaded!";
-  Msg.style.color = "green";
-  setTimeout(() => {
-    Msg.textContent = "";
-  }, 2000);
+  showToast("Quote image downloaded!");
 });
+
+// ========================================
+   Event Listeners & Init
+   ======================================== */
 
 quoteBtn.addEventListener("click", getQuote);
 copyBtn.addEventListener("click", copyQuote);
@@ -546,6 +592,40 @@ searchInput.addEventListener("keypress", (e) => {
 });
 clearSearch.addEventListener("click", clearSearchResults);
 
+// Auth modal
+authClose.addEventListener("click", () => {
+  authModal.style.display = "none";
+});
+
+window.addEventListener("click", (e) => {
+  if (e.target === authModal) {
+    authModal.style.display = "none";
+  }
+});
+
+authForm.addEventListener("submit", (e) => {
+  if (authSubmit.textContent === "Sign Up") {
+    signup(e);
+  } else {
+    login(e);
+  }
+});
+
+authToggle.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (authToggleText.textContent === "Sign up") {
+    authTitle.textContent = "Create Account";
+    authSubmit.textContent = "Sign Up";
+    authToggleText.textContent = "Sign in";
+    authToggle.innerHTML = "Already have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign in</span>";
+  } else {
+    authTitle.textContent = "Welcome Back";
+    authSubmit.textContent = "Sign In";
+    authToggleText.textContent = "Sign up";
+    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+  }
+});
+
 // Initialize auth
 const savedUser = getCurrentUser();
 if (savedUser) {
@@ -556,3 +636,4 @@ updateAuthUI();
 
 updateFavoritesCount();
 loadQuoteOfTheDay();
+
