@@ -22,7 +22,28 @@
       </div>
     </nav>
 
-    <!-- Auth Modal -->
+    <!-- Floating Theme Changer -->
+        <div class="theme-changer" id="themeChanger" aria-label="Change theme">🎨</div>
+        <div class="theme-palette" id="themePalette">
+          <div class="theme-option" data-theme="1">
+            <div class="theme-color-dot" style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);"></div>
+            <span>Corporate Cool</span>
+          </div>
+          <div class="theme-option" data-theme="2">
+            <div class="theme-color-dot" style="background: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%);"></div>
+            <span>Royal Purple</span>
+          </div>
+          <div class="theme-option" data-theme="3">
+            <div class="theme-color-dot" style="background: linear-gradient(135deg, #0ea5e9 0%, #78350f 100%);"></div>
+            <span>Ocean Earth</span>
+          </div>
+          <div class="theme-option" data-theme="4">
+            <div class="theme-color-dot" style="background: linear-gradient(135deg, #d97706 0%, #365314 100%);"></div>
+            <span>Earth Warm</span>
+          </div>
+        </div>
+
+        <!-- Auth Modal -->
     <div id="authModal" class="modal">
       <div class="modal-backdrop"></div>
       <div class="modal-card">
@@ -66,51 +87,51 @@
             <span class="badge badge-primary">📅 Quote of the Day</span>
           </div>
           <div class="qotd-content">
-            <p id="qotdText" class="qotd-text">Fetching today's quote...</p>
-            <p id="qotdAuthor" class="qotd-author"></p>
-          </div>
-        </section>
+                    <p id="qotdText" class="qotd-text">Fetching today's quote...</p>
+                    <p id="qotdAuthor" class="qotd-author"></p>
+                  </div>
+                </section>
 
-        <!-- Search Card -->
-        <section class="card search-card">
-          <div class="card-header">
-            <span class="badge badge-info">🔍 Search Quotes</span>
-          </div>
-          <div class="search-container">
-            <div class="search-input-wrapper">
-              <input type="text" id="searchInput" class="search-input" placeholder="Search by author or keyword..." />
-              <button id="searchBtn" class="btn-secondary">Search</button>
-              <button id="clearSearch" class="btn-ghost btn-sm" style="display:none;">Clear</button>
-            </div>
-          </div>
-          <div id="searchResults" class="search-results"></div>
-        </section>
+                <!-- Search Card -->
+                <section class="card search-card">
+                  <div class="card-header">
+                    <span class="badge badge-info">🔍 Search Quotes</span>
+                  </div>
+                  <div class="search-container">
+                    <div class="search-input-wrapper">
+                      <input type="text" id="searchInput" class="search-input" placeholder="Search by author or keyword..." />
+                      <button id="searchBtn" class="btn-secondary">Search</button>
+                      <button id="clearSearch" class="btn-ghost btn-sm" style="display:none;">Clear</button>
+                    </div>
+                  </div>
+                  <div id="searchResults" class="search-results"></div>
+                </section>
 
-        <!-- Main Quote Card -->
-        <section class="card quote-card featured">
-          <div class="quote-display">
-            <p id="quoteText" class="quote-text">Click "New Quote" to get started!</p>
+                <!-- Main Quote Card - Hero Section -->
+                <section class="card quote-card featured">
+                  <div class="quote-display">
+            <p id="quoteText" class="quote-text">Click "Get Quote" to get started!</p>
             <p id="quoteAuthor" class="quote-author"></p>
           </div>
 
-          <!-- Actions -->
-          <div class="quote-actions">
-            <button id="favBtn" class="btn-icon" aria-label="Add to favorites">🤍</button>
-            <button id="themeToggle" class="btn-icon theme-toggle" aria-label="Toggle dark mode">🌙</button>
-          </div>
+                  <!-- Actions -->
+                  <div class="quote-actions">
+                    <button id="favBtn" class="btn-icon" aria-label="Add to favorites">🤍</button>
+                    <button id="themeToggle" class="btn-icon theme-toggle" aria-label="Toggle dark mode">🌙</button>
+                  </div>
 
-          <!-- Share Buttons -->
-          <div class="share-row">
-            <button id="shareTwitter" class="share-btn share-twitter" aria-label="Share on Twitter">𝕏</button>
-            <button id="shareWhatsApp" class="share-btn share-whatsapp" aria-label="Share on WhatsApp">💬</button>
-            <button id="shareFacebook" class="share-btn share-facebook" aria-label="Share on Facebook">📘</button>
-            <button id="shareCopy" class="share-btn share-copy" aria-label="Copy quote link">🔗</button>
-            <button id="downloadImage" class="share-btn share-download" aria-label="Download quote as image">🖼️</button>
-          </div>
+                  <!-- Share Buttons -->
+                  <div class="share-row">
+                    <button id="shareTwitter" class="share-btn share-twitter" aria-label="Share on Twitter">𝕏</button>
+                    <button id="shareWhatsApp" class="share-btn share-whatsapp" aria-label="Share on WhatsApp">💬</button>
+                    <button id="shareFacebook" class="share-btn share-facebook" aria-label="Share on Facebook">📘</button>
+                    <button id="shareCopy" class="share-btn share-copy" aria-label="Copy quote link">🔗</button>
+                    <button id="downloadImage" class="share-btn share-download" aria-label="Download quote as image">🖼️</button>
+                  </div>
 
           <!-- Primary Actions -->
           <div class="primary-actions">
-            <button class="btn btn-primary btn-large" id="quoteBtn">New Quote</button>
+            <button class="btn btn-primary btn-large" id="quoteBtn">Get Quote</button>
             <button class="btn btn-secondary btn-large" id="copyBtn">Copy Quote</button>
           </div>
 
@@ -131,6 +152,9 @@
             </select>
           </div>
         </section>
+
+                <!-- Favorites Count -->
+                <p id="favCount" class="fav-count">Favorites: 0</p>
 
         <!-- Message/Toast -->
         <div id="msg" class="toast"></div>

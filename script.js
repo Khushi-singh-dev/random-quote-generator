@@ -39,35 +39,8 @@ const shareWhatsApp = document.getElementById("shareWhatsApp");
 const shareFacebook = document.getElementById("shareFacebook");
 const shareCopy = document.getElementById("shareCopy");
 const downloadImage = document.getElementById("downloadImage");
-
-// Theme changer elements
-const themeChanger = document.createElement("div");
-themeChanger.className = "theme-changer";
-themeChanger.setAttribute("aria-label", "Change theme");
-themeChanger.innerHTML = "🎨";
-document.body.appendChild(themeChanger);
-
-const themePalette = document.createElement("div");
-themePalette.className = "theme-palette";
-themePalette.innerHTML = `
-  <div class="theme-option" data-theme="1">
-    <div class="theme-color-dot" style="background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);"></div>
-    <span>Corporate Cool</span>
-  </div>
-  <div class="theme-option" data-theme="2">
-    <div class="theme-color-dot" style="background: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%);"></div>
-    <span>Royal Purple</span>
-  </div>
-  <div class="theme-option" data-theme="3">
-    <div class="theme-color-dot" style="background: linear-gradient(135deg, #0ea5e9 0%, #78350f 100%);"></div>
-    <span>Ocean Earth</span>
-  </div>
-  <div class="theme-option" data-theme="4">
-    <div class="theme-color-dot" style="background: linear-gradient(135deg, #d97706 0%, #365314 100%);"></div>
-    <span>Earth Warm</span>
-  </div>
-`;
-document.body.appendChild(themePalette);
+const themeChanger = document.getElementById("themeChanger");
+const themePalette = document.getElementById("themePalette");
 
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let currentQuote = "";
@@ -79,6 +52,15 @@ let isDarkMode = localStorage.getItem("darkMode") === "true";
 // Initialize theme
 function initTheme() {
   document.documentElement.setAttribute("data-theme", currentTheme);
+  // Set active state on theme palette
+  if (themePalette) {
+    themePalette.querySelectorAll(".theme-option").forEach((opt) => {
+      opt.classList.remove("active");
+      if (opt.getAttribute("data-theme") === currentTheme) {
+        opt.classList.add("active");
+      }
+    });
+  }
   if (isDarkMode) {
     document.body.classList.add("dark-mode");
     themeToggle.textContent = "☀️";
@@ -90,7 +72,7 @@ function initTheme() {
 initTheme();
 
 // Theme changer click
-themeChanger.addEventListener("click', () => {
+themeChanger.addEventListener("click", () => {
   themePalette.classList.toggle("open");
 });
 
@@ -140,8 +122,8 @@ themeToggle.addEventListener("click", () => {
 });
 
 // ========================================
-   Helper Functions
-   ======================================== */
+// Helper Functions
+// ======================================== */
 
 function getFavorites() {
   if (!currentUser) return [];
@@ -174,8 +156,8 @@ function showToast(text, type = "success") {
 }
 
 // ========================================
-   Quote of the Day
-   ======================================== */
+// Quote of the Day
+// ======================================== */
 
 async function loadQuoteOfTheDay() {
   const today = new Date().toDateString();
@@ -210,8 +192,8 @@ async function loadQuoteOfTheDay() {
 }
 
 // ========================================
-   Search Quotes
-   ======================================== */
+// Search Quotes
+// ======================================== */
 
 async function searchQuotes() {
   const query = searchInput.value.trim();
@@ -277,8 +259,8 @@ function clearSearchResults() {
 }
 
 // ========================================
-   Get Random Quote
-   ======================================== */
+// Get Random Quote
+// ======================================== */
 
 async function getQuote() {
   try {
@@ -313,8 +295,8 @@ async function getQuote() {
 }
 
 // ========================================
-   Favorites
-   ======================================== */
+// Favorites
+// ======================================== */
 
 favBtn.addEventListener("click", () => {
   if (!currentUser) {
@@ -350,8 +332,8 @@ function copyQuote() {
 }
 
 // ========================================
-   Authentication
-   ======================================== */
+// Authentication
+// ======================================== */
 
 function getCurrentUser() {
   const user = localStorage.getItem("currentUser");
@@ -461,8 +443,8 @@ function updateAuthUI() {
 }
 
 // ========================================
-   Social Sharing
-   ======================================== */
+// Social Sharing
+// ======================================== */
 
 const shareUrl = window.location.origin + window.location.pathname;
 
@@ -579,8 +561,8 @@ downloadImage.addEventListener("click", () => {
 });
 
 // ========================================
-   Event Listeners & Init
-   ======================================== */
+// Event Listeners & Init
+// ======================================== */
 
 quoteBtn.addEventListener("click", getQuote);
 copyBtn.addEventListener("click", copyQuote);
