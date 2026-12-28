@@ -210,6 +210,54 @@ function updateAuthUI() {
   }
 }
 
+// Theme changer
+const themeChanger = document.getElementById("themeChanger");
+const themePalette = document.getElementById("themePalette");
+let currentTheme = localStorage.getItem("theme") || "1";
+
+function initTheme() {
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  if (themePalette) {
+    themePalette.querySelectorAll(".theme-option").forEach((opt) => {
+      opt.classList.remove("active");
+      if (opt.getAttribute("data-theme") === currentTheme) {
+        opt.classList.add("active");
+      }
+    });
+  }
+}
+
+initTheme();
+
+if (themeChanger) {
+  themeChanger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    themePalette.classList.toggle("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!themeChanger.contains(e.target) && !themePalette.contains(e.target)) {
+      themePalette.classList.remove("open");
+    }
+  });
+
+  themePalette.addEventListener("click", (e) => {
+    const option = e.target.closest(".theme-option");
+    if (!option) return;
+
+    currentTheme = option.getAttribute("data-theme");
+    localStorage.setItem("theme", currentTheme);
+    document.documentElement.setAttribute("data-theme", currentTheme);
+
+    themePalette.querySelectorAll(".theme-option").forEach((opt) => {
+      opt.classList.remove("active");
+    });
+    option.classList.add("active");
+
+    themePalette.classList.remove("open");
+  });
+}
+
 // Init
 currentUser = getCurrentUser();
 if (currentUser) {
