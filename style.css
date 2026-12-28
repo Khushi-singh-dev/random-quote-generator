@@ -100,8 +100,6 @@ body.dark-mode {
   --theme-text-secondary: #94a3b8;
   --theme-border: rgba(255, 255, 255, 0.1);
   --theme-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
-  --theme-btn-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  --theme-accent-rgb: 37, 99, 235;
 }
 
 /* ========================================
@@ -578,7 +576,7 @@ body.dark-mode .nav-btn.ghost.auth-logged-in {
   padding: 12px 0;
   border: none;
   border-radius: 12px;
-  box-shadow: 0 10px 20px -5px var(--theme-accent);
+  box-shadow: 0 8px 10px -4px var(--theme-accent);
   transition: color 0.3s ease;
 }
 
@@ -892,6 +890,10 @@ body.dark-mode .btn-secondary:hover {
 .modal-header {
   text-align: center;
   margin-bottom: 1.75rem;
+}
+
+#authSubtitle {
+  padding-top: 0.75rem;
 }
 
 .modal-header h2 {
@@ -1512,9 +1514,10 @@ body.dark-mode .user-welcome {
 .btn-signout {
   margin-top: 0.5rem;
   display: inline-flex;
+  padding-left: 15px;
   align-items: center;
   gap: 0.5rem;
-  color: var(--theme-text-on-light);
+  color: var(--theme-text-on-dark);
   transition: color 0.3s ease;
 }
 
