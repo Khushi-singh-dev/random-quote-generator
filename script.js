@@ -1,4 +1,4 @@
-let colors = [
+const colors = [
   "linear-gradient(to right, #ff5733, #ff7151, #ffb593)",
   "linear-gradient(to right, #10be00, #44ce37, #baffac)",
   "linear-gradient(to right, #0059ff, #3795ff, #9cd9ff)",
@@ -8,147 +8,551 @@ let colors = [
   "linear-gradient(to right, #ffbf00, #ffd145, #ffe696)",
 ];
 
-let favBtn = document.getElementById("favBtn");
-
-let favoritesContainer = document.getElementById("favoritesContainer");
+const quotePara = document.getElementById("quoteText");
+const authorPara = document.getElementById("quoteAuthor");
+const quoteBtn = document.getElementById("quoteBtn");
+const copyBtn = document.getElementById("copyBtn");
+const favBtn = document.getElementById("favBtn");
+const category = document.getElementById("category");
+const Msg = document.querySelector(".msg");
+const favCountEl = document.getElementById("favCount");
+const qotdText = document.getElementById("qotdText");
+const qotdAuthor = document.getElementById("qotdAuthor");
+const themeToggle = document.getElementById("themeToggle");
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const clearSearch = document.getElementById("clearSearch");
+const searchResults = document.getElementById("searchResults");
+const authBtn = document.getElementById("authBtn");
+const authModal = document.getElementById("authModal");
+const authClose = document.getElementById("authClose");
+const authTitle = document.getElementById("authTitle");
+const authForm = document.getElementById("authForm");
+const authUsername = document.getElementById("authUsername");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const authToggle = document.getElementById("authToggle");
+const authToggleText = document.getElementById("authToggleText");
+const authError = document.getElementById("authError");
+const shareTwitter = document.getElementById("shareTwitter");
+const shareWhatsApp = document.getElementById("shareWhatsApp");
+const shareFacebook = document.getElementById("shareFacebook");
+const shareCopy = document.getElementById("shareCopy");
 
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-
 let currentQuote = "";
 let currentAuthor = "";
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites")) || [];
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+  favorites = list;
+  updateFavoritesCount();
+}
+
+function updateFavoritesCount() {
+  if (favCountEl) {
+    favCountEl.textContent = `Favorites: ${favorites.length}`;
+  }
+}
+
+// Quote of the Day - fetches once per day and persists in localStorage
+async function loadQuoteOfTheDay() {
+  const today = new Date().toDateString();
+  const stored = localStorage.getItem("qotd");
+  const qotdData = stored ? JSON.parse(stored) : null;
+
+  if (qotdData && qotdData.date === today) {
+    // Show cached quote for today
+    qotdText.textContent = qotdData.quote;
+    qotdAuthor.textContent = "- " + qotdData.author;
+    return;
+  }
+
+  try {
+    qotdText.textContent = "Fetching today's quote...";
+    qotdAuthor.textContent = "";
+
+    const response = await fetch("https://dummyjson.com/quotes/random");
+    const data = await response.json();
+
+    qotdText.textContent = data.quote;
+    qotdAuthor.textContent = "- " + data.author;
+
+    // Cache for today
+    localStorage.setItem(
+      "qotd",
+      JSON.stringify({ date: today, quote: data.quote, author: data.author })
+    );
+  } catch (error) {
+    qotdText.textContent = "Failed to load today's quote.";
+    qotdAuthor.textContent = "";
+    console.log("qotd error:", error);
+  }
+}
+
+// Search quotes by author or keyword
+async function searchQuotes() {
+  const query = searchInput.value.trim();
+  if (!query) {
+    searchResults.innerHTML = "";
+    clearSearch.style.display = "none";
+    return;
+  }
+
+  try {
+    searchResults.innerHTML = "<p>Searching...</p>";
+
+    const response = await fetch(`https://dummyjson.com/quotes/search?q=${encodeURIComponent(query)}`);
+    const data = await response.json();
+
+    searchResults.innerHTML = "";
+
+    if (!data.quotes || data.quotes.length === 0) {
+      searchResults.innerHTML = "<p>No quotes found.</p>";
+      clearSearch.style.display = "inline-block";
+      return;
+    }
+
+    data.quotes.forEach((quote) => {
+      const div = document.createElement("div");
+      div.classList.add("search-result");
+      div.innerHTML = `
+        <p>"${quote.quote}"</p>
+        <small>- ${quote.author}</small>
+      `;
+      div.style.cursor = "pointer";
+      div.addEventListener("click", () => {
+        quotePara.textContent = quote.quote;
+        authorPara.textContent = "- " + quote.author;
+        currentQuote = quote.quote;
+        currentAuthor = quote.author;
+        favBtn.innerText = "🤍";
+
+        const favList = getFavorites();
+        const exists = favList.some((item) => item.quote === currentQuote);
+        favBtn.innerText = exists ? "❤️" : "🤍";
+
+        searchResults.innerHTML = "";
+        searchInput.value = "";
+        clearSearch.style.display = "none";
+
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        document.body.style.background = randomColor;
+      });
+      searchResults.appendChild(div);
+    });
+
+    clearSearch.style.display = "inline-block";
+  } catch (error) {
+    searchResults.innerHTML = "<p>Search failed. Try again.</p>";
+    console.log("search error:", error);
+  }
+}
+
+function clearSearchResults() {
+  searchInput.value = "";
+  searchResults.innerHTML = "";
+  clearSearch.style.display = "none";
+}
+
+// ---- Authentication (localStorage-based) ----
+
+let currentUser = null;
+
+function getCurrentUser() {
+  const user = localStorage.getItem("currentUser");
+  return user ? JSON.parse(user) : null;
+}
+
+function setCurrentUser(user) {
+  currentUser = user;
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  updateAuthUI();
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem("currentUser");
+  favorites = [];
+  updateAuthUI();
+  updateFavoritesCount();
+  favBtn.innerText = "🤍";
+  if (typeof showFavorites === "function") {
+    showFavorites();
+  }
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem("users")) || {};
+}
+
+function saveUsers(users) {
+  localStorage.setItem("users", JSON.stringify(users));
+}
+
+function getFavorites() {
+  if (!currentUser) return [];
+  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
+  return allFavs[currentUser.username] || [];
+}
+
+function saveFavorites(list) {
+  if (!currentUser) return;
+  const allFavs = JSON.parse(localStorage.getItem("allFavorites")) || {};
+  allFavs[currentUser.username] = list;
+  favorites = list;
+  localStorage.setItem("allFavorites", JSON.stringify(allFavs));
+  updateFavoritesCount();
+}
+
+function signup() {
+  const users = getUsers();
+  const username = authUsername.value.trim();
+  const password = authPassword.value.trim();
+
+  if (!username || !password) {
+    authError.textContent = "Please enter username and password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  if (users[username]) {
+    authError.textContent = "Username already exists. Sign in instead.";
+    authError.style.display = "block";
+    return;
+  }
+
+  users[username] = { username, password };
+  saveUsers(users);
+  setCurrentUser({ username, password });
+  authError.style.display = "none";
+  authModal.style.display = "none";
+  authUsername.value = "";
+  authPassword.value = "";
+}
+
+function login() {
+  const users = getUsers();
+  const username = authUsername.value.trim();
+  const password = authPassword.value.trim();
+
+  if (!username || !password) {
+    authError.textContent = "Please enter username and password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  if (!users[username] || users[username].password !== password) {
+    authError.textContent = "Invalid username or password.";
+    authError.style.display = "block";
+    return;
+  }
+
+  setCurrentUser({ username, password });
+  authError.style.display = "none";
+  authModal.style.display = "none";
+  authUsername.value = "";
+  authPassword.value = "";
+
+  // Load user's favorites
+  const userFavs = getFavorites();
+  favorites = userFavs;
+  updateFavoritesCount();
+}
+
+function updateAuthUI() {
+  const user = getCurrentUser();
+  if (user) {
+    authBtn.textContent = `Sign Out (${user.username})`;
+    authBtn.onclick = logout;
+  } else {
+    authBtn.textContent = "Sign In";
+    authBtn.onclick = () => {
+      authTitle.textContent = "Sign In";
+      authSubmit.textContent = "Sign In";
+      authToggleText.textContent = "Sign up";
+      authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
+      authModal.style.display = "block";
+    };
+  }
+}
+
+// ---- Auth event listeners ----
+
+authClose.addEventListener("click", () => {
+  authModal.style.display = "none";
+});
+
+window.addEventListener("click", (e) => {
+  if (e.target === authModal) {
+    authModal.style.display = "none";
+  }
+});
+
+authSubmit.addEventListener("click", () => {
+  if (authSubmit.textContent === "Sign Up") {
+    signup();
+  } else {
+    login();
+  }
+});
+
+authToggle.addEventListener("click", () => {
+  if (authToggleText.textContent === "Sign up") {
+    authTitle.textContent = "Sign Up";
+    authSubmit.textContent = "Sign Up";
+    authToggleText.textContent = "Sign in";
+    authToggle.innerHTML = "Already have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign in</span>";
+  } else {
+    authTitle.textContent = "Sign In";
+    authSubmit.textContent = "Sign In";
+    authToggleText.textContent = "Sign up";
+    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
+  }
+});
 
 async function getQuote() {
   try {
     quotePara.textContent = "Loading...";
     authorPara.textContent = "";
+    Msg.textContent = "";
 
-    let selectedCategory = category.value;
+    const selectedCategory = category.value;
+    const URL = `https://dummyjson.com/quotes/random?tags=${selectedCategory}`;
 
-    let URL = `https://dummyjson.com/quotes/random?tags=${selectedCategory}`;
-
-    let response = await fetch(URL);
-    let data = await response.json();
+    const response = await fetch(URL);
+    const data = await response.json();
 
     quotePara.textContent = data.quote;
     authorPara.textContent = "- " + data.author;
     currentQuote = data.quote;
     currentAuthor = data.author;
     favBtn.innerText = "🤍";
-    Msg.textContent = "";
 
-    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+    const favList = getFavorites();
+    const exists = favList.some((item) => item.quote === currentQuote);
+    favBtn.innerText = exists ? "❤️" : "🤍";
 
-    let exists = favorites.some(function (item) {
-      return item.quote === currentQuote;
-    });
-
-    if (exists) {
-      favBtn.innerText = "❤️";
-    } else {
-      favBtn.innerText = "🤍";
-    }
-
-    // Change background color randomly
-    let randomColor = colors[Math.floor(Math.random() * colors.length)];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
     document.body.style.background = randomColor;
   } catch (error) {
     quotePara.textContent = "Failed to load quote.";
     authorPara.textContent = "";
-    console.log("error: ", error);
+    console.log("error:", error);
     Msg.textContent = "";
   }
 }
 
-favBtn.addEventListener("click", function () {
-  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-
-  let quoteData = {
-    quote: currentQuote,
-
-    author: currentAuthor,
-  };
-
-  let alreadyExists = favorites.some(function (item) {
-    return item.quote === quoteData.quote;
-  });
-
-  if (alreadyExists) {
-    alert("Quote already added!");
-
+favBtn.addEventListener("click", () => {
+  if (!currentUser) {
+    authTitle.textContent = "Sign In to Save Favorites";
+    authSubmit.textContent = "Sign In";
+    authToggleText.textContent = "Sign up";
+    authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:#ff5733;text-decoration:underline;'>Sign up</span>";
+    authModal.style.display = "block";
     return;
   }
 
-  favorites.push(quoteData);
+  const favList = getFavorites();
+  const quoteData = { quote: currentQuote, author: currentAuthor };
 
-  localStorage.setItem("favorites", JSON.stringify(favorites));
+  const alreadyExists = favList.some((item) => item.quote === quoteData.quote);
 
+  if (alreadyExists) {
+    alert("Quote already added!");
+    return;
+  }
+
+  favList.push(quoteData);
+  saveFavorites(favList);
   favBtn.innerText = "❤️";
-
-  updateFavoritesCount();
 });
 
-function updateFavoritesCount() {
-  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-
-  document.getElementById("favCount").innerText =
-    `Favorites: ${favorites.length}`;
-}
-
-function showFavorites() {
-  favoritesContainer.innerHTML = "";
-
-  favorites.forEach(function (item, index) {
-    let div = document.createElement("div");
-
-    div.classList.add("favoriteQuote");
-
-    div.innerHTML = `
-
-            <p>${item.quote}</p>
-
-            <small>- ${item.author}</small>
-
-            <br><br>
-
-            <button class="removeBtn">
-                ❌ Remove
-            </button>
-
-        `;
-
-    let removeBtn = div.querySelector(".removeBtn");
-
-    removeBtn.addEventListener("click", function () {
-      favorites.splice(index, 1);
-
-      localStorage.setItem("favorites", JSON.stringify(favorites));
-
-      showFavorites();
-
-      updateFavoritesCount();
-    });
-
-    favoritesContainer.appendChild(div);
-  });
-}
-
-let category = document.getElementById("category");
-const quotePara = document.getElementById("quoteText");
-const authorPara = document.getElementById("quoteAuthor");
-const quoteBtn = document.getElementById("quoteBtn");
-const copyBtn = document.getElementById("copyBtn");
-let Msg = document.querySelector(".msg");
-
 function copyQuote() {
-  let fullPara = quotePara.textContent + " " + authorPara.textContent;
-
+  const fullPara = `${quotePara.textContent} ${authorPara.textContent}`;
   navigator.clipboard.writeText(fullPara).then(() => {
     Msg.textContent = "Quote Copied!";
     Msg.style.color = "green";
+    setTimeout(() => {
+      Msg.textContent = "";
+    }, 2000);
   });
 }
 
+// Dark mode toggle
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme === "dark") {
+  document.body.classList.add("dark-mode");
+  themeToggle.textContent = "☀️";
+}
+
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark-mode");
+  const isDark = document.body.classList.contains("dark-mode");
+  themeToggle.textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+
+// Social sharing (set up once; reads current quote at click time)
+const shareUrl = window.location.origin + window.location.pathname;
+
+shareTwitter.addEventListener("click", () => {
+  const quoteText = `${currentQuote} — ${currentAuthor}`;
+  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(quoteText)}&url=${encodeURIComponent(shareUrl)}`;
+  window.open(twitterUrl, "_blank", "width=550,height=420");
+});
+
+shareWhatsApp.addEventListener("click", () => {
+  const quoteText = `${currentQuote} — ${currentAuthor}`;
+  const shareText = `${quoteText}\n\n${shareUrl}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  window.open(whatsappUrl, "_blank");
+});
+
+shareFacebook.addEventListener("click", () => {
+  const quoteText = `${currentQuote} — ${currentAuthor}`;
+  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(quoteText)}`;
+  window.open(facebookUrl, "_blank", "width=550,height=420");
+});
+
+shareCopy.addEventListener("click", () => {
+  const quoteText = `${currentQuote} — ${currentAuthor}`;
+  const shareText = `${quoteText}\n\n${shareUrl}`;
+  navigator.clipboard.writeText(shareText).then(() => {
+    Msg.textContent = "Quote link copied!";
+    Msg.style.color = "green";
+    setTimeout(() => {
+      Msg.textContent = "";
+    }, 2000);
+  });
+});
+
+// Download quote as image
+const downloadImage = document.getElementById("downloadImage");
+
+downloadImage.addEventListener("click", () => {
+  if (!currentQuote) {
+    Msg.textContent = "No quote to download yet!";
+    Msg.style.color = "red";
+    setTimeout(() => {
+      Msg.textContent = "";
+    }, 2000);
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  // Canvas dimensions
+  const width = 800;
+  const height = 800;
+  canvas.width = width;
+  canvas.height = height;
+
+  // Background gradient matching current page
+  const isDark = document.body.classList.contains("dark-mode");
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  if (isDark) {
+    gradient.addColorStop(0, "#0f172a");
+    gradient.addColorStop(0.5, "#1e293b");
+    gradient.addColorStop(1, "#334155");
+  } else {
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    // Parse simple gradient colors - use a fallback
+    gradient.addColorStop(0, "#ff5733");
+    gradient.addColorStop(0.5, "#ffb593");
+    gradient.addColorStop(1, "#ff7151");
+  }
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  // Decorative border
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, width - 40, height - 40);
+
+  // Quote text
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // Wrap text
+  const maxWidth = width - 120;
+  const words = currentQuote.split(" ");
+  let line = "";
+  let lines = [];
+  const lineHeight = 45;
+
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = ctx.measureText(testLine);
+    const testWidth = metrics.width;
+    if (testWidth > maxWidth && n > 0) {
+      lines.push(line);
+      line = words[n] + " ";
+    } else {
+      line = testLine;
+    }
+  }
+  lines.push(line);
+
+  const textHeight = lines.length * lineHeight;
+  const startY = height / 2 - textHeight / 2 - 20;
+
+  // Add subtle text shadow
+  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+  ctx.shadowBlur = 4;
+
+  lines.forEach((line, index) => {
+    ctx.fillText(line.trim(), width / 2, startY + index * lineHeight);
+  });
+
+  // Author
+  ctx.shadowBlur = 0;
+  ctx.font = "20px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.fillText(`— ${currentAuthor}`, width / 2, startY + textHeight + 40);
+
+  // Footer
+  ctx.font = "14px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.fillText("Generated with Random Quote Generator", width / 2, height - 40);
+
+  // Download
+  const link = document.createElement("a");
+  link.download = `quote-${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  Msg.textContent = "Quote image downloaded!";
+  Msg.style.color = "green";
+  setTimeout(() => {
+    Msg.textContent = "";
+  }, 2000);
+});
+
 quoteBtn.addEventListener("click", getQuote);
 copyBtn.addEventListener("click", copyQuote);
-showFavorites();
+searchBtn.addEventListener("click", searchQuotes);
+searchInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") {
+    searchQuotes();
+  }
+});
+clearSearch.addEventListener("click", clearSearchResults);
+
+// Initialize auth
+const savedUser = getCurrentUser();
+if (savedUser) {
+  setCurrentUser(savedUser);
+  favorites = getFavorites();
+}
+updateAuthUI();
+
 updateFavoritesCount();
+loadQuoteOfTheDay();
