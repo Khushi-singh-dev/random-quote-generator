@@ -121,6 +121,9 @@ const authPassword = document.getElementById("authPassword");
 const authToggle = document.getElementById("authToggle");
 const authToggleText = document.getElementById("authToggleText");
 const authError = document.getElementById("authError");
+const userView = document.getElementById("userView");
+const userUsername = document.getElementById("userUsername");
+const signOutBtn = document.getElementById("signOutBtn");
 
 function getUsers() {
   return JSON.parse(localStorage.getItem("users")) || {};
@@ -270,6 +273,13 @@ render();
 authClose.addEventListener("click", () => {
   authModal.style.display = "none";
 });
+
+if (signOutBtn) {
+  signOutBtn.addEventListener("click", () => {
+    logout();
+    authModal.style.display = "none";
+  });
+}
 
 window.addEventListener("click", (e) => {
   if (e.target === authModal) {

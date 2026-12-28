@@ -259,6 +259,31 @@ function clearSearchResults() {
 // Get Random Quote
 // ======================================== */
 
+const categoryKeywords = {
+  motivational: "motivat",
+  success: "success",
+  life: "life",
+  wisdom: "wisdom",
+  love: "love",
+  happiness: "happiness",
+  technology: "technolog",
+  education: "educat",
+  sports: "sport",
+};
+
+async function fetchRandomQuote() {
+  const response = await fetch("https://dummyjson.com/quotes/random");
+  return response.json();
+}
+
+async function fetchQuoteBatch(skip, limit) {
+  const response = await fetch(
+    "https://dummyjson.com/quotes?limit=" + limit + "&skip=" + skip
+  );
+  const data = await response.json();
+  return data.quotes || [];
+}
+
 async function getQuote() {
   try {
     quotePara.textContent = "Loading...";
@@ -266,15 +291,40 @@ async function getQuote() {
     Msg.textContent = "";
 
     const selectedCategory = category.value;
-    const URL = "https://dummyjson.com/quotes/random?tags=" + selectedCategory;
 
-    const response = await fetch(URL);
-    const data = await response.json();
+    let quoteData = null;
 
-    quotePara.textContent = data.quote;
-    authorPara.textContent = "- " + data.author;
-    currentQuote = data.quote;
-    currentAuthor = data.author;
+    if (!selectedCategory) {
+      quoteData = await fetchRandomQuote();
+    } else {
+      const keyword = categoryKeywords[selectedCategory] || selectedCategory;
+      let filtered = [];
+      // Try a few random batches to find matching quotes
+      for (let attempt = 0; attempt < 3 && filtered.length === 0; attempt++) {
+        const skip = Math.floor(Math.random() * 1400);
+        const batch = await fetchQuoteBatch(skip, 50);
+        filtered = batch.filter((q) =>
+          (q.quote + " " + q.author).toLowerCase().includes(keyword)
+        );
+      }
+      // Fallback to first 100 quotes if still empty
+      if (filtered.length === 0) {
+        const batch = await fetchQuoteBatch(0, 100);
+        filtered = batch.filter((q) =>
+          (q.quote + " " + q.author).toLowerCase().includes(keyword)
+        );
+      }
+      if (filtered.length > 0) {
+        quoteData = filtered[Math.floor(Math.random() * filtered.length)];
+      } else {
+        quoteData = await fetchRandomQuote();
+      }
+    }
+
+    quotePara.textContent = quoteData.quote;
+    authorPara.textContent = "- " + quoteData.author;
+    currentQuote = quoteData.quote;
+    currentAuthor = quoteData.author;
     favBtn.innerText = "🤍";
 
     const favList = getFavorites();
@@ -421,16 +471,40 @@ function login(e) {
 
 function updateAuthUI() {
   const user = getCurrentUser();
+  const userView = document.getElementById("userView");
+  const userUsername = document.getElementById("userUsername");
   if (user) {
-    authBtn.textContent = "Sign Out (" + user.username + ")";
-    authBtn.onclick = logout;
+    authBtn.innerHTML =
+      '👤 <span style="color:#ffffff;">Welcome</span> <span style="color:var(--theme-accent);">' +
+      user.username +
+      "</span>";
+    authBtn.onclick = () => {
+      authTitle.textContent = "";
+      if (userView) {
+        userView.style.display = "block";
+      }
+      if (userUsername) {
+        userUsername.textContent = user.username;
+      }
+      if (authForm) {
+        authForm.style.display = "none";
+      }
+      authModal.style.display = "flex";
+    };
   } else {
     authBtn.textContent = "Sign In";
     authBtn.onclick = () => {
       authTitle.textContent = "Welcome Back";
       authSubmit.textContent = "Sign In";
       authToggleText.textContent = "Sign up";
-      authToggle.innerHTML = "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+      authToggle.innerHTML =
+        "Don't have an account? <span id='authToggleText' style='cursor:pointer;color:var(--theme-accent);text-decoration:underline;'>Sign up</span>";
+      if (authForm) {
+        authForm.style.display = "block";
+      }
+      if (userView) {
+        userView.style.display = "none";
+      }
       authModal.style.display = "flex";
     };
   }
@@ -568,6 +642,14 @@ clearSearch.addEventListener("click", clearSearchResults);
 authClose.addEventListener("click", () => {
   authModal.style.display = "none";
 });
+
+const signOutBtn = document.getElementById("signOutBtn");
+if (signOutBtn) {
+  signOutBtn.addEventListener("click", () => {
+    logout();
+    authModal.style.display = "none";
+  });
+}
 
 window.addEventListener("click", (e) => {
   if (e.target === authModal) {

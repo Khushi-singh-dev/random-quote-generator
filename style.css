@@ -1041,7 +1041,6 @@ body.dark-mode .btn-secondary:hover {
   }
 
   .quote-actions {
-    flex-direction: column;
     align-items: center;
   }
 
@@ -1153,7 +1152,6 @@ body.dark-mode .btn-secondary:hover {
   }
 
   .quote-actions {
-    flex-direction: column;
     align-items: center;
   }
 
@@ -1377,6 +1375,45 @@ body.dark-mode .btn-secondary:hover {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--theme-accent);
+}
+
+/* ========================================
+   Auth Modal - Signed-in User View
+   ======================================== */
+
+.user-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.user-avatar {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.user-welcome {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #000000;
+  margin: 0;
+}
+
+.user-username {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--theme-accent);
+  margin: 0;
+}
+
+.btn-signout {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 /* ========================================

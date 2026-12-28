@@ -16,7 +16,7 @@
       <div class="nav-container">
         <div class="logo">Quote<span class="logo-accent">Gen</span></div>
         <div class="nav-links">
-          <a href="favorites.html" class="nav-link">❤️ Favorites</a>
+          <a href="favorites.html" class="nav-link">❤️ Fav</a>
           <button id="authBtn" class="nav-btn ghost">Sign In</button>
         </div>
       </div>
@@ -76,6 +76,14 @@
             <span id="authToggleText" class="form-toggle-link">Sign up</span>
           </p>
         </form>
+
+        <!-- Signed-in user view -->
+        <div id="userView" class="user-view" style="display:none;">
+          <div class="user-avatar">👤</div>
+          <h3 class="user-welcome">Welcome back</h3>
+          <p id="userUsername" class="user-username"></p>
+          <button id="signOutBtn" class="btn-primary btn-block btn-signout">🚪 Sign Out</button>
+        </div>
       </div>
     </div>
 
@@ -118,7 +126,7 @@
                 <!-- Main Quote Card - Hero Section -->
                 <section class="card quote-card featured">
                   <div class="quote-display">
-            <p id="quoteText" class="quote-text">Click "Get Quote" to get started!</p>
+            <p id="quoteText" class="quote-text">Click Get Quote to get started!</p>
             <p id="quoteAuthor" class="quote-author"></p>
           </div>
 
