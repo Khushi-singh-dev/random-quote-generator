@@ -70,6 +70,8 @@ body.dark-mode {
   --theme-text-secondary: #94a3b8;
   --theme-border: rgba(255, 255, 255, 0.1);
   --theme-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  --theme-btn-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  --theme-accent-rgb: 37, 99, 235;
 }
 
 /* ========================================
