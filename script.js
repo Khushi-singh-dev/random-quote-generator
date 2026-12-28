@@ -238,9 +238,6 @@ async function searchQuotes() {
         searchResults.innerHTML = "";
         searchInput.value = "";
         clearSearch.style.display = "none";
-
-        const randomColor = colors[Math.floor(Math.random() * colors.length)];
-        document.body.style.background = randomColor;
       });
       searchResults.appendChild(div);
     });
@@ -283,9 +280,6 @@ async function getQuote() {
     const favList = getFavorites();
     const exists = favList.some((item) => item.quote === currentQuote);
     favBtn.innerText = exists ? "❤️" : "🤍";
-
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-    document.body.style.background = randomColor;
   } catch (error) {
     quotePara.textContent = "Failed to load quote.";
     authorPara.textContent = "";
@@ -491,16 +485,12 @@ downloadImage.addEventListener("click", () => {
   canvas.height = height;
 
   const isDark = document.body.classList.contains("dark-mode");
+  const themeGradient = getComputedStyle(document.documentElement).getPropertyValue("--theme-gradient").trim();
   const gradient = ctx.createLinearGradient(0, 0, width, height);
-  if (isDark) {
-    gradient.addColorStop(0, "#0f172a");
-    gradient.addColorStop(0.5, "#1e293b");
-    gradient.addColorStop(1, "#334155");
-  } else {
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-    gradient.addColorStop(0, "#ff5733");
-    gradient.addColorStop(0.5, "#ffb593");
-    gradient.addColorStop(1, "#ff7151");
+  const cssColors = themeGradient.match(/#[0-9a-fA-F]{6}/g) || ["#3b82f6", "#0ea5e9", "#1e3a8a"];
+  const stops = Math.min(3, cssColors.length);
+  for (let i = 0; i < stops; i++) {
+    gradient.addColorStop(i / (stops - 1 || 1), cssColors[i]);
   }
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
